@@ -230,7 +230,8 @@ async function retirarDeCampanas(cuentaId) {
       // lista de exclusion (para comprobar a pedido si ya los liberaron).
       const solo = (process.env.CANARIO_SOLO || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
       if (solo.length) return solo.includes((a.from_email || "").toLowerCase());
-      return !["qi-vanta.com", "qi-vantatech.com"].includes(d) && !BUZONES_EN_LIBERACION.includes((a.from_email || "").toLowerCase());
+      // 2026-11-19: Mailforge abandonado por el usuario, ya no se prueba.
+      return !["qi-vanta.com", "qi-vantatech.com", "qi-vantaconnect.com", "qi-vantaworks.com", "qi-vantalabs.com", "qi-vantapro.com", "qi-vantadirect.com"].includes(d) && !BUZONES_EN_LIBERACION.includes((a.from_email || "").toLowerCase());
     });
     // Un canario por DOMINIO, no por buzon: el problema se ha comportado
     // siempre a nivel de dominio/tenant, y asi no se gasta cupo de envio.

@@ -139,7 +139,8 @@ function motivoDeCongelacion(a, dias, rebote) {
   const lista = await api("GET", "/email-accounts/?offset=0&limit=100");
   const cuentas = (Array.isArray(lista.json) ? lista.json : []).filter((a) => {
     const dominio = ((a.from_email || "").split("@")[1] || "").toLowerCase();
-    return !DOMINIOS_VIEJOS.includes(dominio);
+    // 2026-11-19, pedido del usuario: Mailforge se abandona, ya no se vigila.
+    return !DOMINIOS_VIEJOS.includes(dominio) && !DOMINIOS_MAILFORGE.includes(dominio);
   });
 
   console.log(`${DRY ? "SIMULACION" : "EJECUTANDO"} rampa — buzones nuevos: ${cuentas.length}`);

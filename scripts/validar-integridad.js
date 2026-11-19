@@ -368,7 +368,7 @@ const CRONS_A_VIGILAR = [
   { archivo: "verificar-feriado.yml", ventanaHoras: 30 }, // corre todos los días
   { archivo: "cron-monitor-campanas.yml", ventanaHoras: 60 }, // lunes-sábado
   { archivo: "cron-scrape-empresas-diario.yml", ventanaHoras: 90 }, // lunes-viernes
-  { archivo: "cron-scrape-diario.yml", ventanaHoras: 90 }, // lunes-viernes
+  // cron-scrape-diario.yml (Apify) desactivado el 2026-11-12 por el usuario.
   { archivo: "cron-llamadas-frias.yml", ventanaHoras: 72 }, // lunes-viernes, varias veces al día
   { archivo: "cron-notificar-respuestas.yml", ventanaHoras: 60 }, // lunes-sábado, cada 30 min
   { archivo: "cron-rampa-envios.yml", ventanaHoras: 36 }, // todos los días
