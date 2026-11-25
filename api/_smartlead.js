@@ -44,7 +44,14 @@ async function agregarLeadACampania({ nombre, correo, empresa, telefono, customF
     throw new Error(`Smartlead respondió con error (${res.status}): ${errBody}`);
   }
 
-  return res.json();
+  const resultado = await res.json();
+  // 2026-11-25: Smartlead responde 200 aunque NO importe el lead cuando se
+  // agota el cupo de leads del plan ("is_lead_limit_exhausted"). Antes se
+  // marcaban como enviados 120 leads que nunca llegaron a la campana.
+  if (resultado?.is_lead_limit_exhausted || resultado?.lead_import_stopped_count > 0) {
+    throw new Error(`Smartlead no importó el lead: ${resultado.error || "límite de leads del plan agotado"}`);
+  }
+  return resultado;
 }
 
 // Ajusta cuántos leads nuevos al día puede mandar una campaña — pedido
