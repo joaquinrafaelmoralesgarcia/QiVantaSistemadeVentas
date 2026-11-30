@@ -41,7 +41,7 @@ async function api(method, route, body) {
     await api("POST", `/campaigns/${plan.id}/email-accounts`, { email_account_ids: ids });
     await api("POST", `/campaigns/${plan.id}/schedule`, {
       timezone: horario.tz || "America/Mexico_City",
-      days_of_the_week: horario.days || [1, 2, 3, 4, 5],
+      days_of_the_week: horario.days || [2, 3, 4, 5],
       start_hour: horario.startHour || "08:00",
       end_hour: horario.endHour || "19:00",
       min_time_btw_emails: 3,

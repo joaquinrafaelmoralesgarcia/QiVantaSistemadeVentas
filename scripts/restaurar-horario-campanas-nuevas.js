@@ -18,7 +18,7 @@ async function api(method, route, body) {
     const current = await api("GET", `/campaigns/${id}`);
     await api("POST", `/campaigns/${id}/schedule`, {
       timezone: current.scheduler_cron_value?.tz || "America/Mexico_City",
-      days_of_the_week: [1, 2, 3, 4, 5],
+      days_of_the_week: [2, 3, 4, 5],
       start_hour: "08:00", end_hour: "19:00", min_time_btw_emails: 3,
       max_new_leads_per_day: 80,
     });

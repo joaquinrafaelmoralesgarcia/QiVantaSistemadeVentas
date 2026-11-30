@@ -81,6 +81,7 @@ async function captureOne(col, person, key, contadorEstados) {
     apolloId: person.id,
     nombre: revealed.nombre,
     empresa: revealed.empresa,
+    puesto: revealed.titulo || "", // 2026-11-25, pedido del usuario: guardar nombre, empresa, puesto y correo (sin teléfono)
     correo: revealed.correo,
     apolloEmailStatus: revealed.emailStatus,
     origen: "apollo_latam", ...campaign(key),

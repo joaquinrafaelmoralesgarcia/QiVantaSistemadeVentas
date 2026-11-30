@@ -13,7 +13,7 @@ async function call(method, route, body) { const sep = route.includes("?") ? "&"
   const out = [];
   for (const item of assignments) {
     const assigned = await call("POST", `/campaigns/${item.id}/email-accounts`, { email_account_ids: item.accounts });
-    await call("POST", `/campaigns/${item.id}/schedule`, { timezone: "America/Mexico_City", days_of_the_week: [1, 2, 3, 4, 5], start_hour: "08:00", end_hour: "19:00", min_time_btw_emails: 3, max_new_leads_per_day: 80 });
+    await call("POST", `/campaigns/${item.id}/schedule`, { timezone: "America/Mexico_City", days_of_the_week: [2, 3, 4, 5], start_hour: "08:00", end_hour: "19:00", min_time_btw_emails: 3, max_new_leads_per_day: 80 });
     const started = await call("POST", `/campaigns/${item.id}/status`, { status: "START" });
     out.push({ name: item.name, accounts: item.accounts, assigned, started });
   }

@@ -82,7 +82,7 @@ async function actualizarTopeCampania(campaignId, maxNuevosLeadsPorDia) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       timezone: horario.tz || "America/Mexico_City",
-      days_of_the_week: horario.days || [1, 2, 3, 4, 5, 6],
+      days_of_the_week: horario.days || [2, 3, 4, 5],
       start_hour: horario.startHour || "08:00",
       end_hour: horario.endHour || "10:00",
       min_time_btw_emails: actual.min_time_btwn_emails || 4,
