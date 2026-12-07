@@ -1,0 +1,30 @@
+name: Lunes solo desde la 1pm
+
+# Pedido del usuario el 2026-12-07: enviar los lunes, pero de 1pm en
+# adelante. Smartlead solo tiene una ventana horaria para todos los dias,
+# asi que scripts/horario-lunes.js agrega el lunes al horario cuando ya es
+# lunes >= 13:00 CDMX y lo quita fuera de esa franja. Es idempotente.
+# CDMX = UTC-6 todo el ano (sin horario de verano desde 2022).
+on:
+  schedule:
+    # Lunes 13:00-17:40 CDMX cada 20 min: mete el lunes (GitHub puede
+    # disparar tarde; por eso se repite).
+    - cron: "*/20 19-23 * * 1"
+    # Lunes 19:30 y martes 01:30 / 07:30 CDMX: quita el lunes.
+    - cron: "30 1,7,13 * * 2"
+    # Lunes 03:00 y 06:00 CDMX: seguro extra para que no salga nada antes de la 1pm.
+    - cron: "0 9,12 * * 1"
+  workflow_dispatch: {}
+
+jobs:
+  horario:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Ajustar dias de envio segun la hora en CDMX
+        env:
+          SMARTLEAD_API_KEY: ${{ secrets.SMARTLEAD_API_KEY }}
+        run: node scripts/horario-lunes.js
