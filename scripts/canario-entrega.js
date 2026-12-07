@@ -297,5 +297,13 @@ async function retirarDeCampanas(cuentaId) {
   }
   guardarMarcas(marcas);
   await guardarHistorialEnMongo(marcas.filter((m) => m.resultado && !m.historialGuardado)).catch((e) => console.error("historial Mongo:", e.message));
+  // 2026-12-06: cada campana canario deja 1 lead en Smartlead, y el plan tiene
+  // tope de ~2,000 leads activos en la cuenta. 447 canarios viejos llenaron el
+  // cupo y bloquearon la importacion de leads reales. Ya con resultado (y
+  // guardado en Mongo), la campana de prueba se borra.
+  for (const m of pendientes.filter((x) => x.resultado && x.campaignId)) {
+    const r = await api("DELETE", `/campaigns/${m.campaignId}`).catch((e) => ({ ok: false, error: e.message }));
+    if (r && r.ok === false) console.error(`no se pudo borrar la campana canario ${m.campaignId}: ${r.error || r.status}`);
+  }
   if (perdidos > 0) process.exitCode = 1;
 })().catch((e) => { console.error("ERR", e.message); process.exit(1); });
