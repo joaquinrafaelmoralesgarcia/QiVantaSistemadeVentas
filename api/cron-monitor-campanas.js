@@ -12,6 +12,7 @@
 // GitHub Actions.
 const { enviarCorreoInterno } = require("./_mailer");
 const { getDb } = require("./_mongo");
+const { ajustarHorarioLunes } = require("./_horarioLunes");
 
 const SMARTLEAD_BASE_URL = "https://server.smartlead.ai/api/v1";
 const SITIO_BASE_URL = "https://chatbotwati.vercel.app";
@@ -70,6 +71,14 @@ async function contarActividadReciente(db) {
 module.exports = async function handler(req, res) {
   if (process.env.CRON_SECRET && req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
     res.status(401).json({ error: "No autorizado." });
+    return;
+  }
+
+  // Cron de Vercel: lunes solo desde la 1pm (ver api/_horarioLunes.js). Va
+  // aqui porque el plan Hobby ya tiene las 12 funciones permitidas.
+  if (req.query?.accion === "horario-lunes") {
+    const r = await ajustarHorarioLunes();
+    res.status(r.errores ? 500 : 200).json(r);
     return;
   }
 

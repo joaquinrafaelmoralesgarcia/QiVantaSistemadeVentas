@@ -9,5 +9,10 @@
     "api/cron-monitor-campanas.js": { "maxDuration": 30 },
     "api/cron-scrape.js": { "maxDuration": 60 },
     "api/cron-scrape-empresas.js": { "maxDuration": 60 }
-  }
+  },
+  "crons": [
+    { "path": "/api/cron-monitor-campanas?accion=horario-lunes", "schedule": "0 19 * * 1" },
+    { "path": "/api/cron-monitor-campanas?accion=horario-lunes", "schedule": "30 1 * * 2" },
+    { "path": "/api/cron-monitor-campanas?accion=horario-lunes", "schedule": "0 12 * * 1" }
+  ]
 }
