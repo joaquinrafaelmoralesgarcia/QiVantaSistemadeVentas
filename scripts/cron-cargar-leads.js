@@ -105,6 +105,9 @@ const CAMPOS_COPY = ["asuntoEmail", "cuerpoEmail", "seguimiento1Asunto", "seguim
 const CAMPANAS = {
   piloto_latam: { campaignId: "4093533", nombre: "Piloto LATAM" },
   alianzas: { campaignId: "4093546", nombre: "Alianzas" },
+  // 2026-12-10: decisores de España (mismo perfil que Piloto LATAM, copy en
+  // español de España, horario Europe/Madrid).
+  espana: { campaignId: "4812903", nombre: "España" },
   google_maps: { campaignId: "4093547", nombre: "Google Maps" },
   laboratorios: { campaignId: "4093548", nombre: "Laboratorios" },
 };
@@ -149,11 +152,12 @@ function tieneCopyCompleto(lead) {
 // propuesta de alianza, catálogo PYME vs. enterprise).
 function generadorPara(lead) {
   if (lead.campaignKey === "alianzas") return () => generarCorreoAlianzaIA(lead);
-  if (lead.campaignKey === "piloto_latam") {
+  if (lead.campaignKey === "piloto_latam" || lead.campaignKey === "espana") {
     return () => generarScriptEmpresa({
       nombre: lead.nombre, titulo: lead.titulo, empresa: lead.empresa,
       numEmpleados: typeof lead.numEmpleados === "number" ? lead.numEmpleados : null,
       descripcionEmpresa: lead.descripcionEmpresa || "", sitioWeb: lead.sitioWeb, correo: lead.correo,
+      pais: lead.campaignKey === "espana" ? "spain" : lead.pais || null,
     });
   }
   return () => generarScript({

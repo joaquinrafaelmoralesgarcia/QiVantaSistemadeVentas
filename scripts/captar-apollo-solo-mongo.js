@@ -31,6 +31,7 @@ function readState() {
 }
 function saveState(state) { fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2)); }
 function campaign(key) {
+  if (key === "espana") return { campaignId: "4812903", campaignKey: key, campaignName: "Qi-Vanta | España | Nuevos" };
   return key === "alianzas"
     ? { campaignId: "4093546", campaignKey: key, campaignName: "Alianzas" }
     : { campaignId: "4093533", campaignKey: key, campaignName: "Qi-Vanta | Piloto LATAM | Decisores" };
@@ -75,6 +76,9 @@ async function captureOne(col, person, key, contadorEstados) {
     });
     return "baja_confianza";
   }
+  // 2026-12-10: los decisores de España van a su propia campaña (horario de
+  // Madrid, copy en español de España). Alianzas se busca solo en LATAM.
+  const destino = key === "piloto_latam" && revealed.pais === "spain" ? "espana" : key;
   // Por instrucción explícita: Apollo sólo conserva nombre, empresa y correo.
   // No se persiste teléfono, título, sitio ni otros datos del perfil.
   await col.insertOne({
@@ -84,7 +88,8 @@ async function captureOne(col, person, key, contadorEstados) {
     puesto: revealed.titulo || "", // 2026-11-25, pedido del usuario: guardar nombre, empresa, puesto y correo (sin teléfono)
     correo: revealed.correo,
     apolloEmailStatus: revealed.emailStatus,
-    origen: "apollo_latam", ...campaign(key),
+    pais: revealed.pais || null,
+    origen: "apollo_latam", ...campaign(destino),
     estado: "captado_sin_enviar", emailEstado: "pendiente_carga_smartlead",
     createdAt: new Date(),
   });
@@ -92,7 +97,7 @@ async function captureOne(col, person, key, contadorEstados) {
 }
 
 async function nextPeople(key, state) {
-  if (key === "alianzas") return buscarPersonasAlianzas({ page: state.page, perPage: PAGE_SIZE, paises: PAISES, rangosEmpleados: RANGOS, segmento: state.segment });
+  if (key === "alianzas") return buscarPersonasAlianzas({ page: state.page, perPage: PAGE_SIZE, paises: PAISES.filter((p) => p !== "spain"), rangosEmpleados: RANGOS, segmento: state.segment });
   return buscarPersonas({ page: state.page, perPage: PAGE_SIZE, paises: PAISES, rangosEmpleados: RANGOS, titulos: TITULOS_PILOTO[state.segment % TITULOS_PILOTO.length] });
 }
 

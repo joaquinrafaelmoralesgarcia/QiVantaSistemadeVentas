@@ -6,7 +6,7 @@ for (const line of fs.readFileSync(path.join(__dirname, "..", ".env.local"), "ut
   if (match) process.env[match[1]] = match[2].replace(/^"|"$/g, "");
 }
 const BASE = "https://server.smartlead.ai/api/v1";
-const campaigns = [["Piloto LATAM", "4093533"], ["Alianzas", "4093546"], ["Google Maps", "4093547"], ["Laboratorios", "4093548"]];
+const campaigns = [["Piloto LATAM", "4093533"], ["España", "4812903"], ["Alianzas", "4093546"], ["Google Maps", "4093547"], ["Laboratorios", "4093548"]];
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 async function get(route) {
   const sep = route.includes("?") ? "&" : "?";

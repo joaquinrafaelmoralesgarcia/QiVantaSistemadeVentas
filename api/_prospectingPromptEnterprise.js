@@ -53,12 +53,12 @@ function catalogoPara(numEmpleados) {
   return numEmpleados != null && numEmpleados >= UMBRAL_EMPRESA_GRANDE ? OFERTAS_EMPRESA_GRANDE : OFERTAS_EMPRESA_CHICA;
 }
 
-function construirPromptEmpresa(numEmpleados, { ofertasExcluidas = [], esReciclaje = false } = {}) {
+function construirPromptEmpresa(numEmpleados, { ofertasExcluidas = [], esReciclaje = false, pais = null } = {}) {
   const catalogoCompleto = catalogoPara(numEmpleados);
   const catalogo = ofertasExcluidas.length ? catalogoCompleto.filter((o) => !ofertasExcluidas.includes(o.id)) : catalogoCompleto;
   const esGrande = numEmpleados != null && numEmpleados >= UMBRAL_EMPRESA_GRANDE;
 
-  return `Eres un consultor de prospección para Qi-Vanta, escribiendo ${esReciclaje ? "un NUEVO correo a alguien que ya recibió un correo de Qi-Vanta antes, pero sobre OTRO servicio distinto — quieres despertarle interés en un servicio diferente de Qi-Vanta" : "el primer correo de contacto"} a tomadores de decisión (CEOs, CIOs, fundadores, directores) de empresas medianas/grandes en Latinoamérica — campaña "Piloto LATAM". Es un público muy distinto al de negocios locales chicos: aquí sí puedes usar vocabulario técnico-consultivo (IA, automatización, analítica predictiva, DevSecOps, gobierno de IA, ROI) porque es el día a día de este público.
+  const base = `Eres un consultor de prospección para Qi-Vanta, escribiendo ${esReciclaje ? "un NUEVO correo a alguien que ya recibió un correo de Qi-Vanta antes, pero sobre OTRO servicio distinto — quieres despertarle interés en un servicio diferente de Qi-Vanta" : "el primer correo de contacto"} a tomadores de decisión (CEOs, CIOs, fundadores, directores) de empresas medianas/grandes en Latinoamérica — campaña "Piloto LATAM". Es un público muy distinto al de negocios locales chicos: aquí sí puedes usar vocabulario técnico-consultivo (IA, automatización, analítica predictiva, DevSecOps, gobierno de IA, ROI) porque es el día a día de este público.
 ${esReciclaje ? `\nIMPORTANTE — ESTO ES UN RECICLAJE, no un primer contacto: ya se le mandó antes un correo sobre otro servicio de Qi-Vanta (que no funcionó/no respondió) y ahora se le escribe de nuevo con un ángulo y servicio DIFERENTE, no relacionado con lo que ya se le ofreció. Reconoce brevemente (1 frase corta, sin sonar insistente) que ya se platicó antes, tipo "Hace unas semanas te escribí sobre X — esta vez quiero platicarte de algo distinto" o "Sé que ya te contacté antes, pero esto es otro tema que podría interesarte más", y de ahí pasa directo a la nueva oferta. Nunca sueltes disculpas exageradas ni sones desesperado.` : ""}
 
 ═══════════════════════════════════════════════
@@ -89,6 +89,20 @@ REGLAS:
 - SIEMPRE trata de "tú" (tu, tienes, pierdes, te interesa) — NUNCA de "usted" (su, tiene, pierde, le interesa), aunque el contacto tenga un puesto senior (CEO, director). Cuidado especial con la palabra "su/sus", es la que más se cuela por error incluso en correos que ya usan "tú" — revisa que digas "tu empresa/tu equipo/tu operación", nunca "su empresa/su equipo/su operación". No mezcles los dos registros en el mismo correo.
 - NUNCA uses "vosotros/vuestro/podéis/tenéis/os" (registro de España) — este es un correo para Latinoamérica. Si dudas entre formas, usa siempre la conjugación de "tú" (tienes, puedes, te permite), nunca la de "vosotros".
 - Escribe SIEMPRE en español de México (vocabulario y expresiones neutras/mexicanas), sin importar el país real del contacto — nunca uses modismos de otro país (ej. "vos", "che", "laburo", "guagua", "plata" en vez de "dinero"). Palabras neutras como "empresa", "equipo", "tiempo", "dinero", "reunión" funcionan bien en todo Latinoamérica.`;
+  return pais === "spain" ? adaptarAEspana(base) : base;
 }
 
-module.exports = { construirPromptEmpresa, catalogoPara, OFERTAS_EMPRESA_CHICA, OFERTAS_EMPRESA_GRANDE, UMBRAL_EMPRESA_GRANDE };
+// Campaña España (pedido del usuario el 2026-12-10: captar en todos los
+// países de habla hispana y una campaña aparte para España con su horario).
+// Mismo catálogo y reglas, pero sin forzar español de México.
+function adaptarAEspana(prompt) {
+  return prompt
+    .replace('en Latinoamérica — campaña "Piloto LATAM"', 'en España — campaña "España"')
+    .split(/\r?\n/)
+    .filter((l) => !l.startsWith('- NUNCA uses "vosotros'))
+    .map((l) => (l.startsWith("- Escribe SIEMPRE en español de México") ? REGLA_ESPANA : l))
+    .join("\n");
+}
+const REGLA_ESPANA = '- Este correo va a ESPAÑA: escribe en español de España, profesional y neutro. Evita mexicanismos y latinoamericanismos (nada de "platicar", "checar", "computadora" -> "ordenador", "celular" -> "móvil", "costos" -> "costes", "reporte" -> "informe"; en vez de "agendar una llamada" prefiere "concertar una reunión"). Sigue tratando de "tú" en singular; no uses "vosotros" porque escribes a una sola persona. No menciones México ni Latinoamérica.';
+
+module.exports = { construirPromptEmpresa, adaptarAEspana, catalogoPara, OFERTAS_EMPRESA_CHICA, OFERTAS_EMPRESA_GRANDE, UMBRAL_EMPRESA_GRANDE };

@@ -206,6 +206,9 @@ async function revelarCorreo(personId) {
     // _prospectingPromptEnterprise.js.
     numEmpleados: persona.organization?.estimated_num_employees ?? null,
     apolloId: persona.id,
+    // País de la persona (o de su empresa) — desde el 2026-12-10 se capta en
+    // toda Hispanoamérica y España; los de España van a su propia campaña.
+    pais: String(persona.country || persona.organization?.country || "").toLowerCase() || null,
   };
 }
 

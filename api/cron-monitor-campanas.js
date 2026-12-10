@@ -23,6 +23,7 @@ const SITIO_BASE_URL = "https://chatbotwati.vercel.app";
 // guardian de rebote no esta en COMPLETED, asi que esto no la reactiva.
 const CAMPANAS_A_VIGILAR = [
   { id: "4093533", nombre: "Qi-Vanta | Piloto LATAM | Nuevos" },
+  { id: "4812903", nombre: "Qi-Vanta | España | Nuevos" },
   { id: "4093547", nombre: "Qi-Vanta | Google Maps | Nuevos" },
   { id: "4093546", nombre: "Qi-Vanta | Alianzas | Nuevos" },
   { id: "4093548", nombre: "Qi-Vanta | Laboratorios | Nuevos" },

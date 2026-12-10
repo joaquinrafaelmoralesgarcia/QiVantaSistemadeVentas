@@ -485,7 +485,7 @@ async function generarScriptEmpresa(lead) {
   // Nunca tumba la generación: si falla, devuelve null y no se anexa nada.
   const [script, analisisSitio] = await Promise.all([
     chatCompletionJSON({
-      system: construirPromptEmpresa(lead.numEmpleados, { ofertasExcluidas: lead.ofertasExcluidas || [], esReciclaje: Boolean(lead.esReciclaje) }) + JSON_INSTRUCTIONS_EMPRESA + OPEX_SUFFIX,
+      system: construirPromptEmpresa(lead.numEmpleados, { ofertasExcluidas: lead.ofertasExcluidas || [], esReciclaje: Boolean(lead.esReciclaje), pais: lead.pais || null }) + JSON_INSTRUCTIONS_EMPRESA + OPEX_SUFFIX,
       user: `Con estos datos públicos de una empresa y su contacto, genera el correo de ${lead.esReciclaje ? "reciclaje (otro servicio distinto, ver instrucciones)" : "primer contacto"} (nunca inventes datos que no te dieron):\n\n${detalles}`,
       maxTokens: 1900,
     }),

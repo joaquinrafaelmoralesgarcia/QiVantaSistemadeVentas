@@ -69,7 +69,7 @@ const TOPE_GOOGLE_MAPS_AMPLIADO = 70;
 async function correrApollo(db, opciones = {}) {
   const esAlianza = Boolean(opciones.alianzas);
   const cursorId = esAlianza ? "cursorAlianzas" : "cursorLatam";
-  const campana = esAlianza
+  let campana = esAlianza
     ? { campaignId: process.env.SMARTLEAD_CAMPAIGN_ID_ALIANZAS_NUEVOS || "4093546", campaignKey: "alianzas", campaignName: "Alianzas" }
     : {};
   const buscar = esAlianza ? buscarPersonasAlianzas : buscarPersonas;
@@ -79,6 +79,17 @@ async function correrApollo(db, opciones = {}) {
   // si el documento es de antes, usa 0 (México, banda 1-1000) sin tronar.
   const estado = { nivelIndex: estadoGuardado?.nivelIndex ?? 0, pagina: estadoGuardado?.pagina ?? 1 };
   const nivel = NIVELES_APOLLO[estado.nivelIndex % NIVELES_APOLLO.length];
+
+  // 2026-12-10: España tiene su propia campaña (horario de Madrid, copy en
+  // español de España). Alianzas se queda en LATAM: se salta el nivel España.
+  if (nivel.pais === "spain") {
+    if (esAlianza) {
+      const siguienteIndex = (estado.nivelIndex + 1) % NIVELES_APOLLO.length;
+      await estadoCol.updateOne({ _id: cursorId }, { $set: { nivelIndex: siguienteIndex, pagina: 1 } }, { upsert: true });
+      return { nivel, saltado: "Alianzas no capta en España", avanzoDeNivel: true, siguienteNivel: NIVELES_APOLLO[siguienteIndex], correosEnviados: 0, detenidoPorErrores: false };
+    }
+    campana = { campaignId: "4812903", campaignKey: "espana", campaignName: "Qi-Vanta | España | Nuevos" };
+  }
 
   const creditosAntes = await obtenerCreditosLead().catch((err) => {
     console.error("No se pudo consultar créditos de Apollo antes de la corrida:", err.message);
@@ -123,7 +134,7 @@ async function correrApollo(db, opciones = {}) {
   const intentosQuePudieronCobrar = stats.revelados + (stats.sinCorreoApollo || 0); // revelar sin correo aún puede cobrar 1 crédito "demográfico" según Apollo, por eso se incluye
   await db.collection("auditoriaCreditosApollo").insertOne({
     fecha: new Date(),
-    campaignKey: esAlianza ? "alianzas" : "piloto_latam",
+    campaignKey: esAlianza ? "alianzas" : campana.campaignKey || "piloto_latam",
     nivel,
     paginaUsada: estado.pagina,
     creditosAntes,

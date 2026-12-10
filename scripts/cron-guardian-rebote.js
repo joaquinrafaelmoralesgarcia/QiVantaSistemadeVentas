@@ -78,6 +78,7 @@ const ENFRIAMIENTO_DIAS = 7;
 // de la campaña; sin él, Alianzas rebotaba ~3%.
 const CAMPANAS = [
   { id: "4093533", nombre: "Piloto LATAM" },
+  { id: "4812903", nombre: "España" },
   { id: "4093546", nombre: "Alianzas", enfriamientoInicial: "2026-10-15T14:00:00Z" },
   { id: "4093547", nombre: "Google Maps" },
   { id: "4093548", nombre: "Laboratorios", enfriamientoInicial: "2026-10-15T14:00:00Z" },

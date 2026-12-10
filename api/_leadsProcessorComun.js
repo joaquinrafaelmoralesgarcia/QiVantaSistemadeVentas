@@ -85,6 +85,7 @@ async function procesarPersonaEmpresa(leadsCol, persona, origen, camposExtra = {
     ...camposExtra,
     nombre: persona.nombre,
     titulo: persona.titulo || "",
+    pais: persona.pais || null,
     empresa: persona.empresa,
     correo: persona.correo,
     sitioWeb: persona.sitioWeb || null,
