@@ -14,7 +14,7 @@ process.env.APOLLO_API_KEY = fs.readFileSync("G:\\Apis\\apiapollo.txt", "utf8").
 
 const PAGE_SIZE = 100;
 const MAX_EMPTY_PAGES = 8;
-const PAISES = ["mexico"];
+const { PAISES_LATAM: PAISES } = require("../api/_apollo"); // todos los paises de habla hispana (2026-12-10)
 const RANGOS = ["1,10", "11,20", "21,50", "51,100", "101,200", "201,500", "501,1000"];
 const TITULOS_PILOTO = [
   ["CEO", "Chief Executive Officer", "Director General", "Presidente", "President", "Founder", "Co-Founder", "Fundador"],

@@ -85,9 +85,18 @@ const TITULOS_ALIANZAS = [
 // prospectos). Todas representan partners tecnológicos B2B.
 const PALABRAS_CLAVE_ALIANZAS = ["software", "ERP", "CRM", "cloud", "ciberseguridad"];
 
-// Desde el 2026-10-06 la captación de Apollo se limita a México por
-// instrucción del usuario. No se revelan teléfonos en ningún caso.
-const PAISES_LATAM = ["mexico"];
+// Del 2026-10-06 al 2026-12-10 la captación se limitó a México. Pedido del
+// usuario el 2026-12-10: "ahora tambien debes obtener leads de cualquier
+// pais donde se hable español". México va primero (la progresión de
+// NIVELES_APOLLO recorre país por país). Fuera: Cuba (sanciones de EE.UU.,
+// Apollo casi no tiene datos) y Guinea Ecuatorial (sin datos útiles).
+// No se revelan teléfonos en ningún caso.
+const PAISES_LATAM = [
+  "mexico", "colombia", "argentina", "peru", "chile", "ecuador", "guatemala",
+  "costa rica", "panama", "dominican republic", "uruguay", "paraguay",
+  "bolivia", "el salvador", "honduras", "nicaragua", "venezuela",
+  "puerto rico", "spain",
+];
 
 // Pedido explícito del usuario el 2026-09-08, después de ver el primer
 // lote de 197 (traía conglomerados como Grupo Bimbo, Grupo Salinas,
@@ -217,4 +226,4 @@ async function obtenerCreditosLead() {
   return data.credit_usage_stats?.lead_credit || null; // {limit, consumed, left_over}
 }
 
-module.exports = { buscarPersonas, buscarPersonasAlianzas, revelarCorreo, obtenerCreditosLead, NIVELES_APOLLO };
+module.exports = { buscarPersonas, buscarPersonasAlianzas, revelarCorreo, obtenerCreditosLead, NIVELES_APOLLO, PAISES_LATAM };
