@@ -72,9 +72,12 @@ const MAX_SITIOS_POR_CORRIDA = 40; // cada sitio tarda 1-10s; acota la duración
 const DRY = process.argv.includes("--dry");
 const BASE = "https://server.smartlead.ai/api/v1";
 
-const COLCHON_OBJETIVO = 60;
-const MAX_POR_CAMPANA_POR_CORRIDA = 60;
-const MAX_TOTAL_POR_CORRIDA = 150;
+// 2026-12-11: GitHub dispara este cron ~2 veces al dia (no cada 2h). Con
+// colchon de 60 Piloto se quedaba sin leads a media manana y no llegaba al
+// tope de 100/dia. Colchon de ~2 dias para no depender de la puntualidad.
+const COLCHON_OBJETIVO = 200;
+const MAX_POR_CAMPANA_POR_CORRIDA = 150;
+const MAX_TOTAL_POR_CORRIDA = 300;
 const CONCURRENCIA = 5;
 
 // Verificación con MillionVerifier ANTES de generar copy y de cargar a
