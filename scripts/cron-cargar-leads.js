@@ -118,7 +118,16 @@ const CAMPANAS = {
 async function smartleadGet(ruta) {
   const sep = ruta.includes("?") ? "&" : "?";
   const r = await fetch(`${BASE}${ruta}${sep}api_key=${encodeURIComponent(process.env.SMARTLEAD_API_KEY)}`);
-  return r.json().catch(() => null);
+  const body = await r.text();
+  let data;
+  try { data = JSON.parse(body); } catch { data = { raw: body.slice(0, 300) }; }
+  if (!r.ok) throw new Error(`Smartlead respondió HTTP ${r.status} en ${ruta}: ${JSON.stringify(data)}`);
+  return data;
+}
+
+async function validarAccesoSmartlead() {
+  if (!process.env.SMARTLEAD_API_KEY) throw new Error("Falta SMARTLEAD_API_KEY.");
+  await smartleadGet(`/campaigns/${CAMPANAS.piloto_latam.campaignId}`);
 }
 
 async function notStartedDeCampania(campaignId) {
@@ -259,8 +268,9 @@ async function procesarCampania(col, key, presupuestoRestante) {
   // que no hay carrera real entre trabajadores — Node solo intercala en
   // los puntos de await.
   let enVuelo = 0;
+  let errorAutenticacion = null;
   async function trabajador() {
-    while (i < candidatos.length) {
+    while (i < candidatos.length && !errorAutenticacion) {
       if (resumen.agregados + enVuelo >= objetivo) break;
       const lead = candidatos[i++];
       enVuelo++;
@@ -341,15 +351,21 @@ async function procesarCampania(col, key, presupuestoRestante) {
         await col.updateOne({ _id: lead._id }, { $set: { campaignId, emailEstado: "enviado_a_campana", smartleadImportedAt: new Date() } });
         resumen.agregados++;
       } catch (e) {
+        if (/Smartlead respondió con error \(401\)/.test(e.message)) {
+          errorAutenticacion = new Error("Smartlead rechazó la clave (401). Se detiene la carga.");
+          return;
+        }
         resumen.copyFallido++; // se cuenta junto a los fallidos de carga para no inflar "agregados"
         console.error(`  [${nombre}] error al cargar ${lead.correo}: ${e.message}`);
       }
   }
   await Promise.all(Array.from({ length: Math.min(CONCURRENCIA, candidatos.length) }, trabajador));
+  if (errorAutenticacion) throw errorAutenticacion;
   return resumen;
 }
 
 (async () => {
+  await validarAccesoSmartlead();
   const client = new MongoClient(process.env.MONGODB_URI);
   await client.connect();
   try {
