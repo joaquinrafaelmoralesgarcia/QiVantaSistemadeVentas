@@ -40,7 +40,11 @@ const RUTAS_A_VIGILAR = ["/api/cron-scrape", "/api/cron-scrape-empresas", "/api/
 async function obtenerCampania(id) {
   const apiKey = process.env.SMARTLEAD_API_KEY;
   const res = await fetch(`${SMARTLEAD_BASE_URL}/campaigns/${id}?api_key=${encodeURIComponent(apiKey)}`);
-  if (!res.ok) throw new Error(`No se pudo consultar la campaña ${id} (${res.status})`);
+  if (!res.ok) {
+    const error = new Error(`No se pudo consultar la campaña ${id} (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
   return res.json();
 }
 
@@ -84,6 +88,7 @@ module.exports = async function handler(req, res) {
   }
 
   const hallazgos = [];
+  let smartleadSinAcceso = false;
 
   try {
     // 1. Estado de las campañas (chequeo original, sin cambios)
@@ -98,6 +103,10 @@ module.exports = async function handler(req, res) {
         }
       } catch (err) {
         hallazgos.push(`Error revisando "${campania.nombre}": ${err.message}`);
+        if (err.status === 401 || err.status === 403) {
+          smartleadSinAcceso = true;
+          break;
+        }
       }
     }
 
@@ -135,7 +144,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    res.status(200).json({ ok: true, hallazgos, actividad });
+    res.status(smartleadSinAcceso ? 502 : 200).json({ ok: !smartleadSinAcceso, hallazgos, actividad });
   } catch (err) {
     console.error("Error en cron-monitor-campanas:", err);
     res.status(500).json({ error: err.message });
