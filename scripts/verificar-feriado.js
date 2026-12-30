@@ -74,6 +74,10 @@ async function procesarCampania(db, col, campania, esFestivoHoy) {
 }
 
 (async () => {
+  if (require("../api/_pausaCampanas").enviosEnPausa()) {
+    console.log("Campañas en pausa hasta el 11 de enero de 2027 (CDMX).");
+    return;
+  }
   const ahoraCdmx = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
   const ventana = fechaProximaVentana(ahoraCdmx);
   const esFestivoHoy = esFestivoOficialMexico(ventana);
