@@ -12,6 +12,7 @@
 // que mandarlos como custom_fields con esos nombres exactos o el correo
 // sale vacío.
 const SMARTLEAD_BASE_URL = "https://server.smartlead.ai/api/v1";
+const { exigirEnviosHabilitados } = require("./_pausaCampanas");
 
 async function agregarLeadACampania({ nombre, correo, empresa, telefono, customFields, campaignId }) {
   const apiKey = process.env.SMARTLEAD_API_KEY;
@@ -156,6 +157,7 @@ async function eliminarLeadDeCampania(campaignId, leadId) {
 // sin dejar la campaña real pausada): POST .../status con
 // {status:"PAUSED"} pausa, {status:"START"} reactiva a ACTIVE.
 async function actualizarEstadoCampania(campaignId, status) {
+  if (status === "START" || status === "ACTIVE") exigirEnviosHabilitados();
   const apiKey = process.env.SMARTLEAD_API_KEY;
   const res = await fetch(`${SMARTLEAD_BASE_URL}/campaigns/${campaignId}/status?api_key=${encodeURIComponent(apiKey)}`, {
     method: "POST",
