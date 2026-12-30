@@ -215,6 +215,10 @@ async function retirarDeCampanas(cuentaId) {
 }
 
 (async () => {
+  if (!SOLO_REVISAR && require("../api/_pausaCampanas").enviosEnPausa()) {
+    console.log("Canarios en pausa hasta el 11 de enero de 2027 (CDMX).");
+    return;
+  }
   if (!DESTINO || !process.env.GMAIL_APP_PASSWORD) {
     console.error("Falta GMAIL_USER / GMAIL_APP_PASSWORD — sin eso no se puede verificar la entrega.");
     process.exit(1);
