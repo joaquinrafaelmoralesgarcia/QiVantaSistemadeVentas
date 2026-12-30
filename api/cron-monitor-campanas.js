@@ -13,6 +13,7 @@
 const { enviarCorreoInterno } = require("./_mailer");
 const { getDb } = require("./_mongo");
 const { ajustarHorarioLunes } = require("./_horarioLunes");
+const { enviosEnPausa } = require("./_pausaCampanas");
 
 const SMARTLEAD_BASE_URL = "https://server.smartlead.ai/api/v1";
 const SITIO_BASE_URL = "https://chatbotwati.vercel.app";
@@ -95,7 +96,9 @@ module.exports = async function handler(req, res) {
     for (const campania of CAMPANAS_A_VIGILAR) {
       try {
         const datos = await obtenerCampania(campania.id);
-        if (datos.status === "COMPLETED") {
+        if (datos.status === "COMPLETED" && enviosEnPausa()) {
+          hallazgos.push(`"${campania.nombre}" permanece sin reactivar por la pausa de enero.`);
+        } else if (datos.status === "COMPLETED") {
           await reactivarCampania(campania.id);
           hallazgos.push(`"${campania.nombre}" estaba en COMPLETED (se acabó su secuencia) — la reactivé automáticamente.`);
         } else if (datos.status === "PAUSED") {
