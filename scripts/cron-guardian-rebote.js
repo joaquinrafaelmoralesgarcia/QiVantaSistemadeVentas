@@ -167,6 +167,10 @@ async function procesar(col, c) {
 }
 
 (async () => {
+  if (require("../api/_pausaCampanas").enviosEnPausa()) {
+    console.log("Campañas en pausa hasta el 11 de enero de 2027 (CDMX).");
+    return;
+  }
   const client = new MongoClient(process.env.MONGODB_URI);
   await client.connect();
   try {
