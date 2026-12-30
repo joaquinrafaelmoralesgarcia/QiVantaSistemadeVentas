@@ -1,0 +1,22 @@
+name: Reanudar Piloto LATAM después de la pausa de enero
+
+on:
+  schedule:
+    - cron: "0 19 11 1 *" # 13:00 CDMX
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  reanudar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Reanudar solo en la fecha autorizada
+        env:
+          SMARTLEAD_API_KEY: ${{ secrets.SMARTLEAD_API_KEY }}
+        run: node scripts/reanudar-piloto-enero-2027.js
